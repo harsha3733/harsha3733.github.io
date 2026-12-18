@@ -1,0 +1,279 @@
+/* Radius of the statement reveal circle. Registered so it can be animated. */
+@property --reveal {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+:root {
+  --blueprint: #142aa8;   /* page background */
+  --chalk: #f3f5ff;       /* main text */
+  --mist: #b9c4f5;        /* secondary text */
+  --highlighter: #ffe44d; /* accent: anything the cursor lights up */
+  --line: rgba(243, 245, 255, 0.22);
+  --display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --body: 'Hanken Grotesk', system-ui, sans-serif;
+}
+
+/* ---------- Base ---------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--blueprint);
+  color: var(--chalk);
+  font: 400 1.0625rem/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
+
+::selection { background: var(--highlighter); color: var(--blueprint); }
+
+a {
+  color: inherit;
+  text-decoration-color: var(--highlighter);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+a:hover { color: var(--highlighter); }
+
+:focus-visible {
+  outline: 3px solid var(--highlighter);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+h2 {
+  margin-bottom: 1.5rem;
+  font: 700 1.75rem/1.1 var(--display);
+  font-stretch: 85%;
+}
+
+h3 { font: 600 1.0625rem/1.4 var(--body); }
+
+.muted { color: var(--mist); font-size: 0.9375rem; }
+
+.lead { max-width: 58ch; }
+
+/* ---------- Layout: fixed identity on the left, sections on the right ---------- */
+
+#graph {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  animation: fade 1.5s ease 0.2s both;
+}
+
+.page {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 4vw, 3rem);
+}
+
+.identity {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(3rem, 8vh, 5.5rem) 0;
+}
+
+main { padding: clamp(3rem, 8vh, 5.5rem) 0 7rem; }
+
+main > section { scroll-margin-top: 4rem; }
+main > section + section { margin-top: clamp(5rem, 10vw, 8rem); }
+
+/* ---------- Identity ---------- */
+
+.name {
+  font: 800 clamp(3.25rem, 6.4vw, 6rem)/0.88 var(--display);
+  font-stretch: 78%;
+  letter-spacing: -0.02em;
+}
+.name span {
+  display: block;
+  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.name span:nth-child(2) { animation-delay: 0.08s; }
+.name span:nth-child(3) { animation-delay: 0.16s; }
+
+.role { margin-top: 1.25rem; color: var(--mist); }
+
+.nav li + li { margin-top: 0.6rem; }
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--mist);
+  text-decoration: none;
+}
+.nav a::before {
+  content: '';
+  width: 1.5rem;
+  height: 2px;
+  background: currentColor;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+.nav a:hover,
+.nav a[aria-current] { color: var(--chalk); }
+.nav a[aria-current]::before { width: 3.5rem; background: var(--highlighter); }
+
+.links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+
+[data-magnetic] { display: inline-block; transition: transform 0.2s ease-out; }
+
+/* ---------- About: statement with cursor reveal ---------- */
+
+.statement {
+  display: grid;
+  margin: 0 -1rem;
+  font: 700 clamp(1.9rem, 3.3vw, 2.9rem)/1.08 var(--display);
+  font-stretch: 80%;
+  letter-spacing: -0.01em;
+}
+.statement p {
+  grid-area: 1 / 1; /* both lines share one box */
+  padding: 1rem;
+}
+.statement__reveal {
+  background: var(--highlighter);
+  color: var(--blueprint);
+  clip-path: circle(var(--reveal) at var(--x, 50%) var(--y, 50%));
+  transition: --reveal 0.35s ease;
+}
+.statement:hover .statement__reveal { --reveal: 9.5rem; }
+
+.hint { display: none; margin-top: 0.5rem; color: var(--mist); font-size: 0.9375rem; }
+
+.lead { margin-top: 2.5rem; }
+
+/* ---------- Rows: label on the left, content on the right ---------- */
+
+.rows { margin-top: 2.5rem; border-bottom: 1px solid var(--line); }
+h2 + .rows { margin-top: 0; }
+
+.row {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--line);
+}
+.row dt,
+.row__label { color: var(--mist); font: 400 0.9375rem/1.7 var(--body); }
+
+.bullets { margin-top: 0.75rem; padding-left: 1.1rem; list-style: disc; }
+.bullets li + li { margin-top: 0.4rem; }
+.bullets ::marker { color: var(--highlighter); }
+
+.inline li { display: inline; }
+.inline li:not(:last-child)::after { content: ', '; }
+
+/* ---------- Projects ---------- */
+
+.project { padding: 1.75rem 0; border-top: 1px solid var(--line); }
+.project:last-child { border-bottom: 1px solid var(--line); }
+
+.project h3 {
+  font: 700 clamp(1.5rem, 2.4vw, 2rem)/1.15 var(--display);
+  font-stretch: 85%;
+}
+/* Marker swipe across the title when the project is hovered */
+.project h3 span {
+  margin-left: -0.15em;
+  padding: 0 0.15em;
+  background: linear-gradient(var(--highlighter), var(--highlighter)) no-repeat left / 0% 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.35s ease, color 0.35s ease;
+}
+.project:hover h3 span { background-size: 100% 100%; color: var(--blueprint); }
+
+.project p { margin-top: 0.6rem; max-width: 60ch; }
+.project__links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+
+/* ---------- Contact ---------- */
+
+.button {
+  margin-top: 1.5rem;
+  padding: 0.9rem 1.6rem;
+  border-radius: 999px;
+  background: var(--highlighter);
+  color: var(--blueprint);
+  font-weight: 600;
+  text-decoration: none;
+}
+.button:hover { background: var(--chalk); color: var(--blueprint); }
+
+#contact .lead { margin-top: 0; }
+
+/* ---------- Custom cursor (added by js/cursor.js on mouse devices) ---------- */
+
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  margin: -1.125rem 0 0 -1.125rem; /* centred on the pointer */
+  border: 1.5px solid var(--chalk);
+  border-radius: 999px;
+  color: var(--blueprint);
+  font: 600 0.8125rem/1 var(--body);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease, margin 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+.cursor.is-visible { opacity: 1; }
+/* Over a link it becomes a labelled pill beside the pointer, so it never covers the link */
+.cursor.is-labelled {
+  margin: 1rem 0 0 1rem;
+  padding: 0 0.9rem;
+  background: var(--highlighter);
+  border-color: var(--highlighter);
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes rise { from { opacity: 0; transform: translateY(0.35em); } }
+@keyframes fade { from { opacity: 0; } }
+
+@media (hover: hover) and (pointer: fine) {
+  .hint { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Small screens: one column ---------- */
+
+@media (max-width: 56rem) {
+  .page { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .identity { position: static; height: auto; gap: 2rem; padding-bottom: 0; }
+  .nav { display: none; }
+  main { padding-top: 3rem; }
+}
+
+@media (max-width: 34rem) {
+  .row { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+}
