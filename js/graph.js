@@ -6,6 +6,11 @@
   const labels = [...document.querySelectorAll('#skills li')].map((li) => li.textContent.trim());
   console.assert(labels.length > 0, 'graph: no skills found in #skills');
 
+  // Colours come from css/styles.css, so the palette is changed in one place.
+  const palette = getComputedStyle(document.documentElement);
+  const chalk = palette.getPropertyValue('--chalk').trim();
+  const highlighter = palette.getPropertyValue('--highlighter').trim();
+
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const REACH = 240;  // px around the cursor that lights up
   const LEAN = 0.25;  // how far nodes lean toward the cursor (0 = not at all)
@@ -59,7 +64,7 @@
         y: n.y + (pointer.y - n.y) * glow * LEAN,
       };
     });
-    const colour = (glow) => (glow > 0 ? '255, 228, 77' : '243, 245, 255');
+    const colour = (glow) => (glow > 0 ? highlighter : chalk);
 
     for (let i = 0; i < points.length; i++) {
       for (let j = i + 1; j < points.length; j++) {
@@ -68,7 +73,8 @@
         const length = Math.hypot(a.x - b.x, a.y - b.y);
         if (length > linkLength) continue;
         const glow = (a.glow + b.glow) / 2;
-        ctx.strokeStyle = `rgba(${colour(glow)}, ${(1 - length / linkLength) * (0.4 + 0.6 * glow)})`;
+        ctx.globalAlpha = (1 - length / linkLength) * (0.4 + 0.6 * glow);
+        ctx.strokeStyle = colour(glow);
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
@@ -78,12 +84,14 @@
 
     ctx.font = '500 13px "Hanken Grotesk", system-ui, sans-serif';
     for (const p of points) {
-      ctx.fillStyle = `rgba(${colour(p.glow)}, ${0.55 + 0.45 * p.glow})`;
+      ctx.globalAlpha = 0.55 + 0.45 * p.glow;
+      ctx.fillStyle = colour(p.glow);
       ctx.beginPath();
       ctx.arc(p.x, p.y, 2.5 + 2.5 * p.glow, 0, Math.PI * 2);
       ctx.fill();
       if (p.glow > 0 && !pointer.calm) {
-        ctx.fillStyle = `rgba(243, 245, 255, ${p.glow})`;
+        ctx.globalAlpha = p.glow;
+        ctx.fillStyle = chalk;
         ctx.fillText(p.label, p.x + 10, p.y + 4);
       }
     }

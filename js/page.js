@@ -1,4 +1,4 @@
-// Statement reveal follows the cursor; the nav marks the section in view.
+// Statement reveal follows the cursor; the nav marks the section being read.
 (function () {
   const statement = document.querySelector('.statement');
   statement.addEventListener('pointermove', (e) => {
@@ -10,17 +10,21 @@
   const navLinks = new Map(
     [...document.querySelectorAll('.nav a')].map((a) => [a.getAttribute('href').slice(1), a])
   );
-  // A section is "in view" while it crosses a thin band just above the middle of the screen.
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        navLinks.forEach((a) => a.removeAttribute('aria-current'));
-        const link = navLinks.get(entry.target.id);
-        if (link) link.setAttribute('aria-current', 'location');
-      }
-    },
-    { rootMargin: '-40% 0px -55% 0px' }
-  );
-  document.querySelectorAll('main > section[id]').forEach((section) => observer.observe(section));
+  const sections = [...document.querySelectorAll('main > section[id]')];
+  // The current section is the last one whose top has passed a line just above the middle of the screen.
+  // At the very bottom of the page it is the last section, which is too short to ever reach that line.
+  function markCurrentSection() {
+    const line = innerHeight * 0.45;
+    const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    const current = atBottom
+      ? sections.at(-1)
+      : sections.findLast((section) => section.getBoundingClientRect().top <= line) || sections[0];
+    navLinks.forEach((a, id) => {
+      if (id === current.id) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  addEventListener('scroll', markCurrentSection, { passive: true });
+  addEventListener('resize', markCurrentSection);
+  markCurrentSection();
 })();

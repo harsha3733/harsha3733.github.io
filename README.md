@@ -15,6 +15,8 @@ Double-click `index.html`.
 | Background graph | `js/graph.js` (its nodes come from the Skills list in `index.html`) |
 | Cursor ring, link labels, magnetic links | `js/cursor.js` |
 | Statement reveal and nav highlight | `js/page.js` |
+| Résumé | replace `resume.pdf` with a fresh export of the Overleaf project "AI resume" |
+| Link preview when shared | the `og:` tags in `index.html` and `og.png` (a 1200x630 screenshot of the top of the page) |
 
 Two attributes switch on the cursor effects for any element:
 

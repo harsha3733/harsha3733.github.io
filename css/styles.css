@@ -6,11 +6,12 @@
 }
 
 :root {
-  --blueprint: #142aa8;   /* page background */
-  --chalk: #f3f5ff;       /* main text */
-  --mist: #b9c4f5;        /* secondary text */
-  --highlighter: #ffe44d; /* accent: anything the cursor lights up */
-  --line: rgba(243, 245, 255, 0.22);
+  /* All colours live here. js/graph.js reads --chalk and --highlighter from this block. */
+  --blueprint: #18203f;   /* page background */
+  --chalk: #edf0fa;       /* main text */
+  --mist: #a6b0d4;        /* secondary text */
+  --highlighter: #ffd479; /* accent: anything the cursor lights up */
+  --line: rgba(237, 240, 250, 0.16);
   --display: 'Bricolage Grotesque', system-ui, sans-serif;
   --body: 'Hanken Grotesk', system-ui, sans-serif;
 }
@@ -219,7 +220,7 @@ h2 + .rows { margin-top: 0; }
 }
 .button:hover { background: var(--chalk); color: var(--blueprint); }
 
-#contact .lead { margin-top: 0; }
+h2 + .lead { margin-top: 0; }
 
 /* ---------- Custom cursor (added by js/cursor.js on mouse devices) ---------- */
 
@@ -268,9 +269,14 @@ h2 + .rows { margin-top: 0; }
 /* ---------- Small screens: one column ---------- */
 
 @media (max-width: 56rem) {
-  .page { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .page { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 3rem; }
   .identity { position: static; height: auto; gap: 2rem; padding-bottom: 0; }
-  .nav { display: none; }
+  /* Section links become a bar fixed to the top; it scrolls sideways if it doesn't fit */
+  .nav { position: fixed; inset: 0 0 auto; z-index: 5; background: var(--blueprint); border-bottom: 1px solid var(--line); }
+  .nav ul { display: flex; gap: 1.25rem; overflow-x: auto; padding: 0.8rem clamp(1.25rem, 4vw, 3rem); white-space: nowrap; }
+  .nav li + li { margin-top: 0; }
+  .nav a::before { display: none; }
+  .nav a[aria-current] { text-decoration: underline; }
   main { padding-top: 3rem; }
 }
 
